@@ -33,10 +33,10 @@ spec:
     rbac:
       enabled: true
     service:
-      type: LoadBalancer
       enabled: true
       single: true
-      spec: {}
+      spec:
+        type: LoadBalancer
       labels: {}
       # annotations:
       #   lbipam.cilium.io/ips: 192.168.2.68
@@ -44,8 +44,6 @@ spec:
         lbipam.cilium.io/ips: 192.168.2.68
       annotationsUDP:
         lbipam.cilium.io/ips: 192.168.2.68
-      externalIPs: []
-      loadBalancerSourceRanges: []
     ports:
       web:
         http:

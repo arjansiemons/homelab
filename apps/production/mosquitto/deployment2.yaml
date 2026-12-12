@@ -31,7 +31,7 @@ spec:
       # Builds the hashed password file and the bridge connection config
       # (which needs the bridge password in plain text) from secrets.
       - name: gen-config
-        image: eclipse-mosquitto:2.0.22
+        image: eclipse-mosquitto:2.0.23
         command: ["sh", "-c"]
         args:
         - |

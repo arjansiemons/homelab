@@ -30,3 +30,14 @@ spec:
   backupOwnerReference: self
   cluster:
     name: cert-practice-postgres
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: ScheduledBackup
+metadata:
+  name: authentik-postgres-daily
+  namespace: postgresql-system
+spec:
+  schedule: "0 45 2 * * *"  # CNPG uses 6-field cron (seconds first)
+  backupOwnerReference: self
+  cluster:
+    name: authentik-postgres

@@ -1,0 +1,74 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: authentik
+  namespace: authentik
+spec:
+  interval: 1h
+  timeout: 10m  # first install runs database migrations
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    remediation:
+      retries: 3
+  chart:
+    spec:
+      chart: authentik
+      version: "2026.8.7"  # latest patch of the previous minor; 2026.11.0 is a week old. Renovate bumps from here.
+      sourceRef:
+        kind: HelmRepository
+        name: authentik
+        namespace: flux-system
+  values:
+    authentik:
+      # Secret key, Postgres password and bootstrap password come from the
+      # authentik-secrets ExternalSecret via global.envFrom below.
+      log_level: info
+      error_reporting:
+        enabled: false
+      postgresql:
+        host: authentik-postgres-rw.postgresql-system.svc.cluster.local
+        name: authentik
+        user: authentik
+        port: 5432
+
+    global:
+      envFrom:
+        - secretRef:
+            name: authentik-secrets
+
+    server:
+      replicas: 1
+      resources:
+        requests:
+          cpu: 100m
+          memory: 512Mi
+        limits:
+          cpu: "1"
+          memory: 1Gi
+      ingress:
+        enabled: true
+        ingressClassName: traefik
+        annotations:
+          cert-manager.io/cluster-issuer: local-siemons-it-nl
+        hosts:
+          - auth.local.siemons-it.nl
+        tls:
+          - secretName: local-siemons-it-nl-tls
+            hosts:
+              - auth.local.siemons-it.nl
+
+    worker:
+      replicas: 1
+      resources:
+        requests:
+          cpu: 50m
+          memory: 384Mi
+        limits:
+          cpu: "1"
+          memory: 1Gi
+
+    # Postgres runs in CNPG (postgresql-system), not the bundled chart.
+    postgresql:
+      enabled: false

@@ -1,0 +1,80 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: authentik-postgres
+  namespace: postgresql-system
+spec:
+  instances: 3  # 3 instances so CNPG's PDB allows voluntary eviction of one replica during kubectl drain (2 instances blocks all disruption, see CNPG docs).
+  imageName: ghcr.io/cloudnative-pg/postgresql:16
+  probes:
+    startup:
+      failureThreshold: 30  # 300s: recovery/basebackup needs room to finish under load instead of being killed mid-startup and looping forever
+      timeoutSeconds: 5
+    liveness:
+      timeoutSeconds: 5
+    readiness:
+      timeoutSeconds: 5
+  topologySpreadConstraints:
+    - maxSkew: 1
+      topologyKey: kubernetes.io/hostname
+      whenUnsatisfiable: DoNotSchedule
+      labelSelector:
+        matchLabels:
+          cnpg.io/cluster: authentik-postgres
+    - maxSkew: 1
+      topologyKey: topology.kubernetes.io/zone
+      whenUnsatisfiable: ScheduleAnyway  # best-effort: prefer spreading across pve/pve2 hosts, but don't block scheduling if pve2 has no room
+      labelSelector:
+        matchLabels:
+          cnpg.io/cluster: authentik-postgres
+  backup:
+    barmanObjectStore:
+      destinationPath: s3://homelab-backups-prod/cnpg/authentik-postgres
+      endpointURL: https://s3.eu-central-003.backblazeb2.com
+      s3Credentials:
+        accessKeyId:
+          name: cnpg-backup-b2-credentials
+          key: ACCESS_KEY_ID
+        secretAccessKey:
+          name: cnpg-backup-b2-credentials
+          key: ACCESS_SECRET_KEY
+      wal:
+        compression: gzip
+        maxParallel: 4
+      data:
+        compression: gzip
+    retentionPolicy: "14d"
+  storage:
+    size: 5Gi
+    storageClass: longhorn
+  bootstrap:
+    initdb:
+      database: authentik
+      owner: authentik
+      # Owner password from Key Vault (authentik-postgres-password), the same
+      # entry Authentik reads, so there is one source of truth.
+      secret:
+        name: authentik-postgres-credentials
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: authentik-postgres-credentials
+  namespace: postgresql-system
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    name: azure-keyvault
+    kind: ClusterSecretStore
+  target:
+    name: authentik-postgres-credentials
+    creationPolicy: Owner
+    template:
+      type: kubernetes.io/basic-auth
+      data:
+        username: authentik
+        password: "{{ .password }}"
+  data:
+    - secretKey: password
+      remoteRef:
+        key: authentik-postgres-password

@@ -27,6 +27,55 @@ spec:
                   values:
                   - mosquitto
               topologyKey: kubernetes.io/hostname
+      initContainers:
+      # Builds the hashed password file and the bridge connection config
+      # (which needs the bridge password in plain text) from secrets.
+      - name: gen-config
+        image: eclipse-mosquitto:2.0.22
+        command: ["sh", "-c"]
+        args:
+        - |
+          set -eu
+          umask 077
+          mosquitto_passwd -c -b /mosquitto/auth/passwd "$ZIGBEE2MQTT_USER" "$ZIGBEE2MQTT_PASSWORD"
+          mosquitto_passwd -b /mosquitto/auth/passwd homeassistant "$HOMEASSISTANT_PASSWORD"
+          mosquitto_passwd -b /mosquitto/auth/passwd bridge "$BRIDGE_PASSWORD"
+          mkdir -p /mosquitto/auth/conf.d
+          cat > /mosquitto/auth/conf.d/bridge.conf <<CONF
+          connection broker0
+          address mosquitto-p.default
+          topic # both 0
+          remote_username bridge
+          remote_password $BRIDGE_PASSWORD
+          CONF
+        env:
+        - name: ZIGBEE2MQTT_USER
+          valueFrom:
+            secretKeyRef: {name: mosquitto-users, key: zigbee2mqtt-user}
+        - name: ZIGBEE2MQTT_PASSWORD
+          valueFrom:
+            secretKeyRef: {name: mosquitto-users, key: zigbee2mqtt-password}
+        - name: HOMEASSISTANT_PASSWORD
+          valueFrom:
+            secretKeyRef: {name: mosquitto-users, key: homeassistant-password}
+        - name: BRIDGE_PASSWORD
+          valueFrom:
+            secretKeyRef: {name: mosquitto-users, key: bridge-password}
+        resources:
+          requests: {cpu: 10m, memory: 16Mi}
+          limits: {cpu: 100m, memory: 32Mi}
+        volumeMounts:
+        - name: auth
+          mountPath: /mosquitto/auth
+        securityContext:
+          runAsUser: 1883
+          runAsGroup: 1883
+          runAsNonRoot: true
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: ["ALL"]
+          seccompProfile:
+            type: RuntimeDefault
       containers:
       - args:
         - -c
@@ -60,6 +109,9 @@ spec:
         volumeMounts:
         - mountPath: /mosquitto/config
           name: config
+        - mountPath: /mosquitto/auth
+          name: auth
+          readOnly: true
         securityContext:
           runAsUser: 1883
           runAsGroup: 1883
@@ -75,3 +127,7 @@ spec:
       - configMap:
           name: bridge-conf
         name: config
+      - name: auth
+        emptyDir:
+          medium: Memory
+          sizeLimit: 1Mi

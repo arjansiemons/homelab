@@ -9,8 +9,10 @@ metadata:
 data:
   configuration.yaml: |-
 
-    # Let new devices join our zigbee network
-    permit_join: true
+    # Never leave joining open. Note: this ConfigMap is not mounted; the live
+    # config is /app/data/configuration.yaml on the PVC (no permit_join there,
+    # and Zigbee2MQTT 2.x caps joining at 254 s anyway). Kept in sync for safety.
+    permit_join: false
     # Home Assistant integration (MQTT discovery)
     homeassistant: true
     # Docker-Compose makes the MQTT-Server available using "mqtt" hostname

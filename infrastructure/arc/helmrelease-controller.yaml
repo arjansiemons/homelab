@@ -6,9 +6,13 @@ metadata:
 spec:
   interval: 1h
   install:
+    crds: CreateReplace
     remediation:
       retries: 3
   upgrade:
+    # Helm never upgrades CRDs from crds/ on its own; without this the
+    # AutoscalingRunnerSet CRD stayed on 0.14.0 while the charts moved on.
+    crds: CreateReplace
     remediation:
       retries: 3
   driftDetection:

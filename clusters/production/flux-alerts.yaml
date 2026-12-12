@@ -1,6 +1,6 @@
 ---
 # Forward Flux reconciliation errors to the in-cluster Alertmanager, which
-# routes them to Pushover via infrastructure/monitoring/alertmanagerconfig-pushover.yaml.
+# routes them to Telegram via infrastructure/monitoring/alertmanagerconfig-telegram.yaml.
 # Without this, failing HelmReleases (traefik, arc-runner-set, cilium) and
 # image automations stayed red for weeks without anyone being notified.
 apiVersion: notification.toolkit.fluxcd.io/v1

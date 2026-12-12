@@ -1,0 +1,172 @@
+---
+# Forward Flux reconciliation errors to the in-cluster Alertmanager, which
+# routes them to Pushover via infrastructure/monitoring/alertmanagerconfig-pushover.yaml.
+# Without this, failing HelmReleases (traefik, arc-runner-set, cilium) and
+# image automations stayed red for weeks without anyone being notified.
+apiVersion: notification.toolkit.fluxcd.io/v1
+kind: Provider
+metadata:
+  name: alertmanager
+  namespace: flux-system
+spec:
+  type: alertmanager
+  address: http://kube-prometheus-stack-alertmanager.monitoring.svc.cluster.local:9093/api/v2/alerts/
+---
+apiVersion: notification.toolkit.fluxcd.io/v1
+kind: Alert
+metadata:
+  name: flux-errors
+  namespace: flux-system
+spec:
+  eventMetadata:
+    summary: Flux reconciliation failed
+  providerRef:
+    name: alertmanager
+  eventSeverity: error
+  # eventSources has no namespace wildcard: every namespace that holds Flux
+  # objects is listed. Add new namespaces here when a HelmRelease moves in.
+  eventSources:
+    - kind: Kustomization
+      name: '*'
+      namespace: flux-system
+    - kind: GitRepository
+      name: '*'
+      namespace: flux-system
+    - kind: OCIRepository
+      name: '*'
+      namespace: flux-system
+    - kind: HelmRepository
+      name: '*'
+      namespace: flux-system
+    - kind: HelmChart
+      name: '*'
+      namespace: flux-system
+    - kind: HelmRelease
+      name: '*'
+      namespace: flux-system
+    - kind: ImageRepository
+      name: '*'
+      namespace: flux-system
+    - kind: ImagePolicy
+      name: '*'
+      namespace: flux-system
+    - kind: ImageUpdateAutomation
+      name: '*'
+      namespace: flux-system
+    - kind: HelmRelease
+      name: '*'
+      namespace: arc-runners
+    - kind: HelmRepository
+      name: '*'
+      namespace: arc-runners
+    - kind: HelmChart
+      name: '*'
+      namespace: arc-runners
+    - kind: HelmRelease
+      name: '*'
+      namespace: arc-systems
+    - kind: HelmRepository
+      name: '*'
+      namespace: arc-systems
+    - kind: HelmChart
+      name: '*'
+      namespace: arc-systems
+    - kind: HelmRelease
+      name: '*'
+      namespace: argocd
+    - kind: HelmRepository
+      name: '*'
+      namespace: argocd
+    - kind: HelmChart
+      name: '*'
+      namespace: argocd
+    - kind: HelmRelease
+      name: '*'
+      namespace: authentik
+    - kind: HelmRepository
+      name: '*'
+      namespace: authentik
+    - kind: HelmChart
+      name: '*'
+      namespace: authentik
+    - kind: HelmRelease
+      name: '*'
+      namespace: cert-manager
+    - kind: HelmRepository
+      name: '*'
+      namespace: cert-manager
+    - kind: HelmChart
+      name: '*'
+      namespace: cert-manager
+    - kind: HelmRelease
+      name: '*'
+      namespace: cilium-system
+    - kind: HelmRepository
+      name: '*'
+      namespace: cilium-system
+    - kind: HelmChart
+      name: '*'
+      namespace: cilium-system
+    - kind: HelmRelease
+      name: '*'
+      namespace: external-secrets
+    - kind: HelmRepository
+      name: '*'
+      namespace: external-secrets
+    - kind: HelmChart
+      name: '*'
+      namespace: external-secrets
+    - kind: HelmRelease
+      name: '*'
+      namespace: kube-system
+    - kind: HelmRepository
+      name: '*'
+      namespace: kube-system
+    - kind: HelmChart
+      name: '*'
+      namespace: kube-system
+    - kind: HelmRelease
+      name: '*'
+      namespace: longhorn-system
+    - kind: HelmRepository
+      name: '*'
+      namespace: longhorn-system
+    - kind: HelmChart
+      name: '*'
+      namespace: longhorn-system
+    - kind: HelmRelease
+      name: '*'
+      namespace: monitoring
+    - kind: HelmRepository
+      name: '*'
+      namespace: monitoring
+    - kind: HelmChart
+      name: '*'
+      namespace: monitoring
+    - kind: HelmRelease
+      name: '*'
+      namespace: postgresql-system
+    - kind: HelmRepository
+      name: '*'
+      namespace: postgresql-system
+    - kind: HelmChart
+      name: '*'
+      namespace: postgresql-system
+    - kind: HelmRelease
+      name: '*'
+      namespace: traefik
+    - kind: HelmRepository
+      name: '*'
+      namespace: traefik
+    - kind: HelmChart
+      name: '*'
+      namespace: traefik
+    - kind: HelmRelease
+      name: '*'
+      namespace: velero
+    - kind: HelmRepository
+      name: '*'
+      namespace: velero
+    - kind: HelmChart
+      name: '*'
+      namespace: velero

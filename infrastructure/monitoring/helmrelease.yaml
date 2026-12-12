@@ -186,6 +186,14 @@ spec:
         interval: 60s
     alertmanager:
       alertmanagerSpec:
+        # Default (OnNamespace) adds namespace="monitoring" to every route from an
+        # AlertmanagerConfig, so the Pushover route only ever saw alerts about the
+        # monitoring namespace: crashlooping pods in kube-system, a missing Velero
+        # backup or failing Flux objects were all routed to 'null'. With this
+        # strategy, AlertmanagerConfigs in the monitoring namespace apply cluster-wide;
+        # any in other namespaces stay scoped to their own namespace.
+        alertmanagerConfigMatcherStrategy:
+          type: OnNamespaceExceptForAlertmanagerNamespace
         resources:
           requests:
             cpu: 100m

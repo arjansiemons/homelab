@@ -25,11 +25,6 @@
       "/(^|/)[^/]*\\.ya?ml$/"
     ]
   },
-      "matchStrings": [
-        "[\"']?(?<currentValue>v?\\d+\\.\\d+\\.\\d+)[\"']?\\s*#\\s*renovate:\\s*(?<datasource>[a-z-]+)=(?<depName>[^\\s]+)"
-      ]
-    }
-  ],
   "osvVulnerabilityAlerts": true,
   "vulnerabilityAlerts": {
     "description": "Security fixes skip the 3-day wait and the (nightly/weekend) schedule; Renovate's defaults already do that, this makes it explicit. automerge is deliberately NOT set here: Renovate appends vulnerability rules after all packageRules, so automerge: true here would also automerge majors and platform components. Minor/patch fixes still automerge through the packageRules below.",

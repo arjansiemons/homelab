@@ -24,7 +24,7 @@ spec:
       automountServiceAccountToken: false
       containers:
         - name: blog
-          image: ghcr.io/arjansiemons/hugo-site:latest # {"$imagepolicy": "flux-system:blog"}
+          image: ghcr.io/arjansiemons/hugo-site:latest@sha256:ab10e181b4726a3007816574a75002060e82f74afceba4d5810f5d8192d72f84
           imagePullPolicy: Always
           ports:
             - name: http

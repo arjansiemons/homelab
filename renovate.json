@@ -37,8 +37,12 @@
       ]
     }
   ],
+  "osvVulnerabilityAlerts": true,
   "vulnerabilityAlerts": {
-    "minimumReleaseAge": "0 days"
+    "description": "Security fixes skip the 3-day wait and the (nightly/weekend) schedule; Renovate's defaults already do that, this makes it explicit. automerge is deliberately NOT set here: Renovate appends vulnerability rules after all packageRules, so automerge: true here would also automerge majors and platform components. Minor/patch fixes still automerge through the packageRules below.",
+    "minimumReleaseAge": null,
+    "schedule": ["at any time"],
+    "labels": ["security"]
   },
   "packageRules": [
     {

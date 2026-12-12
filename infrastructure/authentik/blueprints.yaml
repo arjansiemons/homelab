@@ -1,0 +1,48 @@
+# Authentik config as code. Mounted via blueprints.configMaps in the
+# HelmRelease; the worker applies it on start and when it changes.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: authentik-blueprints
+  namespace: authentik
+data:
+  homelab-forward-auth.yaml: |
+    version: 1
+    metadata:
+      name: homelab-forward-auth
+    entries:
+      # One forward-auth provider for all of *.local.siemons-it.nl:
+      # log in once, then every protected dashboard works.
+      - model: authentik_providers_proxy.proxyprovider
+        id: provider
+        identifiers:
+          name: local-siemons-it-nl-forward-auth
+        attrs:
+          mode: forward_domain
+          external_host: https://auth.local.siemons-it.nl
+          cookie_domain: local.siemons-it.nl
+          access_token_validity: hours=24
+          authorization_flow: !Find [authentik_flows.flow, [slug, default-provider-authorization-implicit-consent]]
+          invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
+      - model: authentik_core.application
+        id: app
+        identifiers:
+          slug: homelab-dashboards
+        attrs:
+          name: Homelab dashboards
+          provider: !KeyOf provider
+          policy_engine_mode: any
+      # Only members of "authentik Admins" get in.
+      - model: authentik_policies.policybinding
+        identifiers:
+          target: !KeyOf app
+          group: !Find [authentik_core.group, [name, authentik Admins]]
+        attrs:
+          order: 0
+      # Serve the provider from the embedded outpost (part of authentik-server).
+      - model: authentik_outposts.outpost
+        identifiers:
+          managed: goauthentik.io/outposts/embedded
+        attrs:
+          providers:
+            - !KeyOf provider

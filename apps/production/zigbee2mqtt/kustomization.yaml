@@ -8,6 +8,7 @@ resources:
   - configmap.yaml
   - deployment.yaml
   - ingress.yaml
+  - middleware-authentik.yaml
   - pvc-longhorn.yaml
   - service.yaml
   - external-secret.yaml

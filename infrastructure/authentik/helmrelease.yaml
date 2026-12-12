@@ -73,6 +73,10 @@ spec:
           cpu: "1"
           memory: 1Gi
 
+    blueprints:
+      configMaps:
+        - authentik-blueprints
+
     # Postgres runs in CNPG (postgresql-system), not the bundled chart.
     postgresql:
       enabled: false

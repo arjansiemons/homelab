@@ -27,6 +27,20 @@ spec:
               mosquitto_passwd -c -b /mosquitto/auth/passwd "$ZIGBEE2MQTT_USER" "$ZIGBEE2MQTT_PASSWORD"
               mosquitto_passwd -b /mosquitto/auth/passwd homeassistant "$HOMEASSISTANT_PASSWORD"
               mosquitto_passwd -b /mosquitto/auth/passwd bridge "$BRIDGE_PASSWORD"
+              cat > /mosquitto/auth/acl <<ACL
+              # Zigbee2MQTT: only its own topics and Home Assistant discovery/status.
+              user $ZIGBEE2MQTT_USER
+              topic readwrite zigbee2mqtt/#
+              topic readwrite homeassistant/#
+
+              # Home Assistant: everything.
+              user homeassistant
+              topic readwrite #
+
+              # Bridge between the two brokers: everything.
+              user bridge
+              topic readwrite #
+              ACL
           env:
             - name: ZIGBEE2MQTT_USER
               valueFrom:

@@ -9,8 +9,8 @@ resources:
   - podmonitor-cnpg.yaml
   - prometheusrule-backups.yaml
   - velero-integration-snippets.yaml
-  - external-secret-pushover.yaml
-  - alertmanagerconfig-pushover.yaml
+  - external-secret-telegram.yaml
+  - alertmanagerconfig-telegram.yaml
   - middleware-authentik.yaml
 
 labels:

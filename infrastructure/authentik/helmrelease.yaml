@@ -5,10 +5,14 @@ metadata:
   namespace: authentik
 spec:
   interval: 1h
-  timeout: 10m  # first install runs database migrations
+  # First start pulls large images and runs all database migrations, which
+  # took longer than 10m. On a timeout Flux must NOT uninstall: that kills
+  # the migrations halfway and leaves an inconsistent schema.
+  timeout: 30m
   install:
     remediation:
-      retries: 3
+      retries: 0
+      remediateLastFailure: false
   upgrade:
     remediation:
       retries: 3

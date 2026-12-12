@@ -15,7 +15,7 @@ spec:
   chart:
     spec:
       chart: authentik
-      version: "2026.8.7"  # latest patch of the previous minor; 2026.11.0 is a week old. Renovate bumps from here.
+      version: "2026.11.0"  # latest patch of the previous minor; 2026.11.0 is a week old. Renovate bumps from here.
       sourceRef:
         kind: HelmRepository
         name: authentik

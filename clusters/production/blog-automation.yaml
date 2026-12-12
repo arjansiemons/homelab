@@ -54,7 +54,7 @@ spec:
       author:
         email: fluxcdbot@users.noreply.github.com
         name: fluxcdbot
-      messageTemplate: 'update blog image to {{{{ .Updated.Tag }}}}'
+      messageTemplate: 'update blog image: {{ range .Changed.Changes }}{{ .OldValue }} -> {{ .NewValue }} {{ end }}'
     push:
       branch: main
   update:

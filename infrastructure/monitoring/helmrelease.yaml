@@ -198,6 +198,7 @@ spec:
         ingressClassName: traefik
         annotations:
           cert-manager.io/cluster-issuer: local-siemons-it-nl
+          traefik.ingress.kubernetes.io/router.middlewares: monitoring-authentik-forward-auth@kubernetescrd
         hosts:
           - alertmanager.local.siemons-it.nl
         tls:
@@ -212,6 +213,7 @@ spec:
         ingressClassName: traefik
         annotations:
           cert-manager.io/cluster-issuer: local-siemons-it-nl
+          traefik.ingress.kubernetes.io/router.middlewares: monitoring-authentik-forward-auth@kubernetescrd
         hosts:
           - prom.local.siemons-it.nl
         tls:

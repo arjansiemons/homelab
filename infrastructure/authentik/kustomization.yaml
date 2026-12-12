@@ -5,4 +5,5 @@ resources:
   - namespace.yaml
   - helmrepo.yaml
   - external-secret.yaml
+  - blueprints.yaml
   - helmrelease.yaml

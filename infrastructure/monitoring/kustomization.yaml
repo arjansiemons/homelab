@@ -11,6 +11,7 @@ resources:
   - velero-integration-snippets.yaml
   - external-secret-pushover.yaml
   - alertmanagerconfig-pushover.yaml
+  - middleware-authentik.yaml
 
 labels:
   - includeSelectors: true

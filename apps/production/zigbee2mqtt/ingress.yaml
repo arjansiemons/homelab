@@ -4,6 +4,8 @@ kind: Ingress
 metadata:
   name: zigbee2mqtt-ingress
   namespace: default
+  annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: default-authentik-forward-auth@kubernetescrd
 spec:
   tls:
     - hosts:

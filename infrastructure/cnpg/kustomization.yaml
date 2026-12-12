@@ -12,6 +12,7 @@ resources:
   - backups/external-secret-b2.yaml
   - backups/scheduled-backups.yaml
   - databases/apple-health-lake.yaml
+  - databases/authentik.yaml
   - databases/cert-practice.yaml
   - databases/n8n.yaml
 

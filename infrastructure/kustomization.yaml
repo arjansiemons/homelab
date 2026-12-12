@@ -4,6 +4,7 @@ kind: Kustomization
 resources:
   - arc/
   - argocd/
+  - authentik/
   - cert-manager/
   - cnpg/
   - descheduler/

@@ -5,6 +5,7 @@ namespace: default
 
 resources:
   - serviceaccount.yaml
+  - external-secret.yaml
   - bridge.yaml
   - deployment.yaml
   - deployment2.yaml
@@ -12,11 +13,7 @@ resources:
   - service2.yaml
 
 configMapGenerator:
-  - name: mosquitto-0-conf
+  - name: mosquitto-conf
     namespace: default
     files:
-      - config/mosquitto-0.conf
-  - name: mosquitto-1-conf
-    namespace: default
-    files:
-      - config/mosquitto-1.conf
+      - config/mosquitto.conf

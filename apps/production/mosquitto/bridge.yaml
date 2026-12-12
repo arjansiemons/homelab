@@ -5,9 +5,11 @@ metadata:
   namespace: default
 data:
   mosquitto.conf: |
+    # Phase 1: see config/mosquitto.conf.
     listener 1883
     allow_anonymous true
+    password_file /mosquitto/auth/passwd
 
-    connection broker0
-    address mosquitto-p.default
-    topic # both 0 
+    # The bridge connection (with its credentials) is written to this
+    # directory by the init container, so the password never sits in Git.
+    include_dir /mosquitto/auth/conf.d

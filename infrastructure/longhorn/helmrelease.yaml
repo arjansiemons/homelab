@@ -30,6 +30,7 @@ spec:
       defaultReplicaCount: 2
       replicaAutoBalance: least-effort  # auto-rebalance replicas across zones instead of needing manual intervention
       storageMinimalAvailablePercentage: 10  # we use a dedicated disk (not the root disk), so Longhorn's own guidance is 10% not the 25% default
+      engineReplicaTimeout: 15  # default 8s; work-01 and work-03 share one SATA SSD on pve2, and IO spikes during drains/rebuilds exceeded 8s and failed replicas
     persistence:
       defaultClass: false
       defaultClassReplicaCount: 2

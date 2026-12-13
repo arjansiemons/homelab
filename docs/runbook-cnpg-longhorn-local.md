@@ -138,6 +138,42 @@ The worker disks are mounted without `discard`, so freed blocks only go back to 
    - only the remaining 2-replica app volumes resync.
 5. **Do workers one at a time.** Wait for all clusters to be 3/3 before the next one.
 
+## Proxmox host reboots (pve or pve2)
+
+A host reboot takes several nodes down at once:
+- pve2 takes work-01, work-03 and haos;
+- pve takes ctrl-00 (the only control plane) and work-00.
+
+On 2026-12-13 the pve2 reboot pushed everything onto work-00, which has only 2 vCPU and 5 GB. work-00 overloaded:
+- probes and leases timed out;
+- all 5 CNPG clusters failed over;
+- two diverged replicas had to be re-cloned with `kubectl cnpg destroy`;
+- the Longhorn CSI sidecars crashlooped, because all 12 sidecars and the 3 global-managers had landed on work-00.
+
+The pve reboot after it went without a failover, because these steps were followed:
+
+1. **Install packages while the VMs keep running.** Run `apt-get dist-upgrade` first; it does not affect running guests. Reboot only afterwards, so the downtime is the reboot alone.
+2. **Before the reboot:**
+   - Move every CNPG primary to a worker on the *other* host (see Node maintenance).
+   - Check that the Longhorn CSI controllers and global-manager also run on the other host:
+
+     ```bash
+     kubectl -n longhorn-system get pods -o custom-columns=APP:.metadata.labels.app,NODE:.spec.nodeName --no-headers \
+       | grep -E '^(csi-|longhorn-global-manager)' | sort | uniq -c
+     ```
+
+     If they are not, `kubectl cordon` the nodes that will go down and `kubectl -n longhorn-system rollout restart deploy/csi-attacher deploy/csi-provisioner deploy/csi-resizer deploy/csi-snapshotter deploy/longhorn-global-manager`.
+   - Take an etcd snapshot (`talosctl -n 192.168.2.80 etcd snapshot ...`) if pve is the host going down.
+3. **Shut the workers down.**
+   - Run `kubectl drain` with a timeout. The CNPG replica PDBs block the drain, which is expected.
+   - Then run `talosctl shutdown --force`; kubelet stops the remaining pods gracefully.
+   - For pve, also shut down ctrl-00. The Kubernetes API is then gone for about 4 minutes.
+4. **Reboot the host and start the VMs.** VM 811/813 on pve2 need `onboot: 1`, otherwise they stay off.
+5. **After the host is back:**
+   - uncordon the nodes;
+   - wait for CNPG 3/3, Longhorn healthy, Flux and Argo green.
+   - Afterwards the pods that moved during the outage stay on the surviving host. The descheduler (every 15 min, see `infrastructure/descheduler`) spreads them back. To speed that up, cordon the busy node and run `rollout restart` on its stateless deployments.
+
 ## Rollback
 
 - Change `storage.storageClass` back to `longhorn` in the Cluster, then destroy the instances one by one; they are rebuilt on 2-replica volumes.

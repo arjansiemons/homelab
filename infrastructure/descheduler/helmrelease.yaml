@@ -22,7 +22,7 @@ spec:
         namespace: flux-system
   values:
     kind: CronJob
-    schedule: "0 * * * *"
+    schedule: "*/15 * * * *"  # every 15 min: rebalance soon after a host outage (pods with PVCs/local storage are never evicted)
     resources:
       requests:
         cpu: 50m
@@ -31,8 +31,8 @@ spec:
         cpu: 200m
         memory: 256Mi
     deschedulerPolicy:
-      maxNoOfPodsToEvictPerNode: 2
-      maxNoOfPodsToEvictPerNamespace: 3
+      maxNoOfPodsToEvictPerNode: 5
+      maxNoOfPodsToEvictPerNamespace: 5
       profiles:
         - name: default
           pluginConfig:

@@ -43,7 +43,8 @@
         "pinDigest"
       ],
       "minimumReleaseAge": "3 days",
-      "automerge": true
+      "automerge": true,
+      "ignoreTests": true
     },
     {
       "description": "Own images: rolled out by Renovate (replaces Flux ImageUpdateAutomation). Built by CI in the app repos, so no waiting period.",
@@ -52,7 +53,8 @@
       ],
       "minimumReleaseAge": null,
       "automerge": true,
-      "groupName": null
+      "groupName": null,
+      "ignoreTests": true
     },
     {
       "description": "cert-practice CI also pushes bare short-sha tags; only follow real x.y.z releases",

@@ -1,0 +1,24 @@
+# Storage for workloads that replicate themselves (CloudNativePG).
+# Postgres already keeps 3 instances on 3 different workers, so a second copy
+# per instance in Longhorn only multiplies writes (3 x 2 = 6 copies) and makes
+# every node reboot rebuild data over the network, mostly onto pve2's single
+# SATA SSD. With one strict-local replica the volume lives on the node that
+# runs the instance: no network replication and no rebuilds; when a node is
+# down, CNPG fails over to another instance instead.
+# See docs/runbook-cnpg-longhorn-local.md for the migration.
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: longhorn-local
+provisioner: driver.longhorn.io
+allowVolumeExpansion: true
+reclaimPolicy: Delete
+volumeBindingMode: WaitForFirstConsumer  # create the volume only once the pod is scheduled, so the single replica lands on that pod's node
+parameters:
+  numberOfReplicas: "1"
+  dataLocality: "strict-local"
+  staleReplicaTimeout: "30"
+  fsType: "ext4"
+  dataEngine: "v1"
+  disableRevisionCounter: "true"
+  unmapMarkSnapChainRemoved: "ignored"

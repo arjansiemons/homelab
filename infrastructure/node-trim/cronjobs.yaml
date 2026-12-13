@@ -1,0 +1,152 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: fstrim-work-00
+  namespace: node-trim
+spec:
+  # Saturday 06:00 Europe/Amsterdam: one worker every 20 min (work-01 and work-03 share pve2's SSD),
+  # after the Longhorn filesystem-trim (Sat 03:30 UTC) and clear of CNPG (02:00-02:45) and Velero (03:00, Sun 04:00) backups.
+  schedule: "0 6 * * 6"
+  timeZone: Europe/Amsterdam
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 1200
+      ttlSecondsAfterFinished: 604800
+      template:
+        spec:
+          nodeName: work-00
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          tolerations:
+            - operator: Exists
+          containers:
+            - name: fstrim
+              image: busybox:1.37.0@sha256:a7dbc319b1438115a207e11930dc4bb3e643dcb3ec0bdd694bb36cd8fad289ec
+              command: ["sh", "-c", "fstrim -v /host/longhorn && fstrim -v /host/var"]
+              # FITRIM only needs CAP_SYS_ADMIN on an fd of the filesystem; read-only bind mounts are enough.
+              securityContext:
+                privileged: false
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+                  add: ["SYS_ADMIN"]
+              resources:
+                requests: {cpu: 10m, memory: 16Mi}
+                limits: {memory: 32Mi}
+              volumeMounts:
+                - {name: longhorn, mountPath: /host/longhorn, readOnly: true}
+                - {name: var, mountPath: /host/var, readOnly: true}
+          volumes:
+            # the Longhorn data disk (its own xfs filesystem)
+            - name: longhorn
+              hostPath: {path: /var/mnt/longhorn, type: Directory}
+            # any directory on the /var (EPHEMERAL) filesystem; fstrim trims the whole filesystem
+            - name: var
+              hostPath: {path: /var/log, type: Directory}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: fstrim-work-01
+  namespace: node-trim
+spec:
+  # Saturday 06:20 Europe/Amsterdam: one worker every 20 min (work-01 and work-03 share pve2's SSD),
+  # after the Longhorn filesystem-trim (Sat 03:30 UTC) and clear of CNPG (02:00-02:45) and Velero (03:00, Sun 04:00) backups.
+  schedule: "20 6 * * 6"
+  timeZone: Europe/Amsterdam
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 1200
+      ttlSecondsAfterFinished: 604800
+      template:
+        spec:
+          nodeName: work-01
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          tolerations:
+            - operator: Exists
+          containers:
+            - name: fstrim
+              image: busybox:1.37.0@sha256:a7dbc319b1438115a207e11930dc4bb3e643dcb3ec0bdd694bb36cd8fad289ec
+              command: ["sh", "-c", "fstrim -v /host/longhorn && fstrim -v /host/var"]
+              # FITRIM only needs CAP_SYS_ADMIN on an fd of the filesystem; read-only bind mounts are enough.
+              securityContext:
+                privileged: false
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+                  add: ["SYS_ADMIN"]
+              resources:
+                requests: {cpu: 10m, memory: 16Mi}
+                limits: {memory: 32Mi}
+              volumeMounts:
+                - {name: longhorn, mountPath: /host/longhorn, readOnly: true}
+                - {name: var, mountPath: /host/var, readOnly: true}
+          volumes:
+            # the Longhorn data disk (its own xfs filesystem)
+            - name: longhorn
+              hostPath: {path: /var/mnt/longhorn, type: Directory}
+            # any directory on the /var (EPHEMERAL) filesystem; fstrim trims the whole filesystem
+            - name: var
+              hostPath: {path: /var/log, type: Directory}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: fstrim-work-03
+  namespace: node-trim
+spec:
+  # Saturday 06:40 Europe/Amsterdam: one worker every 20 min (work-01 and work-03 share pve2's SSD),
+  # after the Longhorn filesystem-trim (Sat 03:30 UTC) and clear of CNPG (02:00-02:45) and Velero (03:00, Sun 04:00) backups.
+  schedule: "40 6 * * 6"
+  timeZone: Europe/Amsterdam
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 1200
+      ttlSecondsAfterFinished: 604800
+      template:
+        spec:
+          nodeName: work-03
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          tolerations:
+            - operator: Exists
+          containers:
+            - name: fstrim
+              image: busybox:1.37.0@sha256:a7dbc319b1438115a207e11930dc4bb3e643dcb3ec0bdd694bb36cd8fad289ec
+              command: ["sh", "-c", "fstrim -v /host/longhorn && fstrim -v /host/var"]
+              # FITRIM only needs CAP_SYS_ADMIN on an fd of the filesystem; read-only bind mounts are enough.
+              securityContext:
+                privileged: false
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+                  add: ["SYS_ADMIN"]
+              resources:
+                requests: {cpu: 10m, memory: 16Mi}
+                limits: {memory: 32Mi}
+              volumeMounts:
+                - {name: longhorn, mountPath: /host/longhorn, readOnly: true}
+                - {name: var, mountPath: /host/var, readOnly: true}
+          volumes:
+            # the Longhorn data disk (its own xfs filesystem)
+            - name: longhorn
+              hostPath: {path: /var/mnt/longhorn, type: Directory}
+            # any directory on the /var (EPHEMERAL) filesystem; fstrim trims the whole filesystem
+            - name: var
+              hostPath: {path: /var/log, type: Directory}

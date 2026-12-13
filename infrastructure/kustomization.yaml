@@ -13,6 +13,7 @@ resources:
   - metrics-server/
   - monitoring/
   - networkpolicies/
+  - node-trim/
   - network/cilium/
   - traefik/
   - vpa/

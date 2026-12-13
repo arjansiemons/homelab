@@ -1,0 +1,30 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: node-trim
+  namespace: monitoring
+  labels:
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: node-trim
+      rules:
+        - alert: NodeFstrimJobFailed
+          # only jobs started in the last day, so a failed Job kept for its TTL doesn't fire all week
+          expr: |
+            kube_job_status_failed{namespace="node-trim"} > 0
+            and on (namespace, job_name) (time() - kube_job_status_start_time{namespace="node-trim"}) < 86400
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: Weekly fstrim failed on a worker
+            description: "Job {{ $labels.job_name }} failed. Freed blocks are not returned to ZFS on the Proxmox host; check the pod logs in namespace node-trim."
+        - alert: NodeFstrimNotRun
+          expr: time() - max by (cronjob) (kube_cronjob_status_last_successful_time{namespace="node-trim"}) > 8 * 24 * 3600
+          for: 1h
+          labels:
+            severity: warning
+          annotations:
+            summary: Weekly fstrim has not succeeded for 8 days
+            description: "CronJob {{ $labels.cronjob }} has had no successful run for more than 8 days."

@@ -1,0 +1,12 @@
+# Weekly fstrim of the worker disks. The Talos VM disks have discard=on in Proxmox, but
+# /var/mnt/longhorn and /var are mounted without the discard option, so blocks the guest frees
+# are never handed back to ZFS. On 2026-12-13 that was ~60 GB on pve2's rpool (74% -> 48%).
+# The pods need hostPath mounts and CAP_SYS_ADMIN, so only this namespace is allowed privileged PodSecurity.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: node-trim
+  labels:
+    pod-security.kubernetes.io/enforce: privileged
+    pod-security.kubernetes.io/audit: privileged
+    pod-security.kubernetes.io/warn: privileged

@@ -6,5 +6,6 @@ resources:
   - helmrepo.yaml
   - helmrelease.yaml
   - storageclass-local.yaml
+  - recurringjob-trim.yaml
   - ingress.yaml
   - middleware-authentik.yaml

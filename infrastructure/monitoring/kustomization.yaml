@@ -8,6 +8,7 @@ resources:
   - servicemonitor-velero.yaml
   - podmonitor-cnpg.yaml
   - prometheusrule-backups.yaml
+  - prometheusrule-node-trim.yaml
   - velero-integration-snippets.yaml
   - external-secret-telegram.yaml
   - alertmanagerconfig-telegram.yaml

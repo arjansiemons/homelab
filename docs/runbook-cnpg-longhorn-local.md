@@ -41,7 +41,7 @@ Goal: get `rpool` on pve2 under about 65% full.
 2. **Trim inside the Longhorn volumes.** Run Longhorn's *Trim Filesystem* on every attached volume, through the UI or `kubectl -n longhorn-system` (the volume action `trimFilesystem`). This punches holes in the replica files for blocks that ext4 freed.
 3. **Trim the Longhorn disk and `/var` on each worker.** Use a one-off privileged pod per node that mounts `/var/mnt/longhorn` (and `/var`) from the host and runs `fstrim -v` on them, one node at a time. The VM disks have `discard=on`, so ZFS frees the blocks.
 4. **Check again.** Run `zpool list rpool` on pve2. Expect about 120 GB allocated, which is about 50%.
-5. **Optional, to keep it trimmed.** Add a Longhorn `RecurringJob` of task `filesystem-trim` once a week, plus a weekly fstrim CronJob per node. This goes in a follow-up PR.
+5. **Keeping it trimmed.** This is automated now, see *Recurring trim* below.
 
 ## Part 2: migrate one cluster at a time (about 25–40 min per cluster)
 
@@ -90,11 +90,53 @@ Instances that are already stuck (an old primary looping on pg_rewind) are simpl
    - `rpool` under about 65%;
    - no firing alerts except Watchdog.
 
-## Node maintenance afterwards (Talos upgrades, reboots)
+## Status
 
-- Before draining a node, switch the primary of every cluster away from it with `kubectl cnpg promote`. The PDB on the primary blocks eviction otherwise.
-- The replica on the drained node goes Pending, which is expected: its volume is local, and the anti-affinity is required. It comes back when the node returns. The other two instances keep serving.
-- No Longhorn rebuild happens for CNPG volumes. Only the remaining 2-replica volumes (8 app volumes) resync.
+Done on 2026-12-13, in about 45 min:
+- all 5 clusters run on `longhorn-local`;
+- `rpool` on pve2 went from 74% to 26%.
+
+## Recurring trim
+
+The worker disks are mounted without `discard`, so freed blocks only go back to ZFS when something trims them. Two weekly jobs handle that:
+
+| What | Where | When |
+| --- | --- | --- |
+| Longhorn `filesystem-trim` inside every volume (group `default`, concurrency 1) | `infrastructure/longhorn/recurringjob-trim.yaml` | Sat 03:30 UTC |
+| `fstrim` of `/var/mnt/longhorn` and `/var` per worker, one node every 20 min | `infrastructure/node-trim/` | Sat 06:00 / 06:20 / 06:40 Europe/Amsterdam |
+
+- `NodeFstrimJobFailed` and `NodeFstrimNotRun` alert through the normal Telegram route.
+- A failing fstrim pod is harmless; check its logs in namespace `node-trim`.
+- **The pods are untested as written.** They run with only `CAP_SYS_ADMIN` and read-only mounts. If SELinux or the runtime refuses that, set `privileged: true` in `infrastructure/node-trim/cronjobs.yaml`.
+- To trim by hand: `kubectl -n node-trim create job --from=cronjob/fstrim-work-01 fstrim-manual`.
+- Check the result on the Proxmox host with `zpool list rpool`, and per disk with `zfs list -t volume`.
+- **Adding or renaming a worker:** add a CronJob for it, because they are pinned by `nodeName`.
+
+## Node maintenance (Talos upgrades, reboots, drains)
+
+1. **Check health first:**
+   - all CNPG clusters are 3/3;
+   - Longhorn is healthy;
+   - pve2 IO wait is low.
+2. **Move every primary off the node:**
+
+   ```bash
+   kubectl get clusters.postgresql.cnpg.io -n postgresql-system \
+     -o custom-columns=N:.metadata.name,P:.status.currentPrimary
+   kubectl -n postgresql-system get pods -l cnpg.io/instanceRole=primary -o wide
+   kubectl cnpg promote <cluster> <instance-on-another-node> -n postgresql-system
+   ```
+
+   Wait for "Cluster in healthy state" after each promote. Otherwise the primary's PDB blocks the drain.
+3. **Drain or upgrade the node** (`talosctl upgrade` drains it itself).
+   - The CNPG replica on that node goes Pending until the node is back. Expected: its volume is strict-local, and the anti-affinity is required.
+   - The other two instances keep serving.
+   - With `nodeDrainPolicy: allow-if-replica-is-stopped` the drain is not blocked by the single-replica volumes.
+4. **After the node is back:**
+   - the replica restarts on its own local volume and catches up from WAL;
+   - no Longhorn rebuild happens for CNPG volumes;
+   - only the remaining 2-replica app volumes resync.
+5. **Do workers one at a time.** Wait for all clusters to be 3/3 before the next one.
 
 ## Rollback
 

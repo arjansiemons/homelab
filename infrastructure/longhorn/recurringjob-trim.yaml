@@ -1,0 +1,17 @@
+# Weekly filesystem trim inside every Longhorn volume: frees blocks the workloads deleted, so the
+# replica files on the node disks shrink. The node-level fstrim (infrastructure/node-trim) then
+# hands that space back to ZFS on the Proxmox hosts.
+# Longhorn evaluates the cron in UTC: Saturday 03:30 UTC = 04:30 CET / 05:30 CEST, after the
+# CNPG (02:00-02:45) and Velero daily (03:00) backups, and before the node fstrim (Sat 06:00 local).
+apiVersion: longhorn.io/v1beta2
+kind: RecurringJob
+metadata:
+  name: weekly-filesystem-trim
+  namespace: longhorn-system
+spec:
+  task: filesystem-trim
+  cron: "30 3 * * 6"
+  groups:
+    - default  # every volume without explicit recurring-job labels
+  concurrency: 1
+  retain: 0

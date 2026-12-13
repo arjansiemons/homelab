@@ -25,20 +25,12 @@
       "/(^|/)[^/]*\\.ya?ml$/"
     ]
   },
-  "customManagers": [
-    {
-      "description": "Inline '# renovate: <datasource>=<package>' comments in tofu/ (Talos version, bootstrap Cilium). The Cilium HelmRelease is already handled by the flux manager.",
-      "customType": "regex",
-      "managerFilePatterns": [
-        "/(^|/)tofu/.+\\.(tf|ya?ml)$/"
-      ],
-      "matchStrings": [
-        "[\"']?(?<currentValue>v?\\d+\\.\\d+\\.\\d+)[\"']?\\s*#\\s*renovate:\\s*(?<datasource>[a-z-]+)=(?<depName>[^\\s]+)"
-      ]
-    }
-  ],
+  "osvVulnerabilityAlerts": true,
   "vulnerabilityAlerts": {
-    "minimumReleaseAge": "0 days"
+    "description": "Security fixes skip the 3-day wait and the (nightly/weekend) schedule; Renovate's defaults already do that, this makes it explicit. automerge is deliberately NOT set here: Renovate appends vulnerability rules after all packageRules, so automerge: true here would also automerge majors and platform components. Minor/patch fixes still automerge through the packageRules below.",
+    "minimumReleaseAge": null,
+    "schedule": ["at any time"],
+    "labels": ["security"]
   },
   "packageRules": [
     {

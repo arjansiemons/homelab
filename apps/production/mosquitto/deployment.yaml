@@ -18,7 +18,7 @@ spec:
       initContainers:
         # Builds the hashed password file from the per-client secrets.
         - name: gen-passwd
-          image: eclipse-mosquitto:2.0.22
+          image: eclipse-mosquitto:2.0.23
           command: ["sh", "-c"]
           args:
             - |

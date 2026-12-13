@@ -17,3 +17,11 @@ spec:
       interval: 30s
       scrapeTimeout: 10s
       path: /metrics
+      # Most cnpg_collector_* and barman_cloud_* metrics carry no cluster label, so
+      # "max by (cluster)" in the backup alerts collapsed every cluster into one series.
+      # Take it from the pod label. honorLabels keeps the exporter's own cluster label
+      # (on cnpg_collector_up) instead of renaming it to exported_cluster.
+      honorLabels: true
+      relabelings:
+        - sourceLabels: [__meta_kubernetes_pod_label_cnpg_io_cluster]
+          targetLabel: cluster

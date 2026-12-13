@@ -6,6 +6,9 @@ metadata:
 spec:
   schedule: "0 15 2 * * *"  # CNPG uses 6-field cron (seconds first)
   backupOwnerReference: self
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io
   cluster:
     name: apple-health-lake-postgres
 ---
@@ -17,6 +20,9 @@ metadata:
 spec:
   schedule: "0 0 2 * * *"  # CNPG uses 6-field cron (seconds first)
   backupOwnerReference: self
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io
   cluster:
     name: n8n-postgres
 ---
@@ -28,6 +34,9 @@ metadata:
 spec:
   schedule: "0 30 2 * * *"  # CNPG uses 6-field cron (seconds first)
   backupOwnerReference: self
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io
   cluster:
     name: cert-practice-postgres
 ---
@@ -39,5 +48,8 @@ metadata:
 spec:
   schedule: "0 45 2 * * *"  # CNPG uses 6-field cron (seconds first)
   backupOwnerReference: self
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io
   cluster:
     name: authentik-postgres

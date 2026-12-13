@@ -10,6 +10,7 @@ resources:
   - operator-pdb.yaml
   - networkpolicy-baseline.yaml
   - backups/external-secret-b2.yaml
+  - backups/objectstores.yaml
   - backups/scheduled-backups.yaml
   - databases/apple-health-lake.yaml
   - databases/authentik.yaml

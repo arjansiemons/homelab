@@ -38,23 +38,13 @@ spec:
       labelSelector:
         matchLabels:
           cnpg.io/cluster: authentik-postgres
-  backup:
-    barmanObjectStore:
-      destinationPath: s3://homelab-backups-prod/cnpg/authentik-postgres
-      endpointURL: https://s3.eu-central-003.backblazeb2.com
-      s3Credentials:
-        accessKeyId:
-          name: cnpg-backup-b2-credentials
-          key: ACCESS_KEY_ID
-        secretAccessKey:
-          name: cnpg-backup-b2-credentials
-          key: ACCESS_SECRET_KEY
-      wal:
-        compression: gzip
-        maxParallel: 4
-      data:
-        compression: gzip
-    retentionPolicy: "14d"
+  # Backups via the Barman Cloud Plugin (in-tree barmanObjectStore is removed in CNPG 1.32).
+  # Bucket path, credentials and retention live in ObjectStore authentik-postgres-b2.
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: authentik-postgres-b2
   storage:
     size: 5Gi
     storageClass: longhorn-local  # 1 strict-local replica: Postgres replicates itself. Only new PVCs use this; existing instances move over one by one (docs/runbook-cnpg-longhorn-local.md in homelab)

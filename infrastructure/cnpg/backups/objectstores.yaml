@@ -1,0 +1,100 @@
+# One ObjectStore per CNPG cluster for the Barman Cloud Plugin (see infrastructure/cnpg/plugin-barman-cloud.yaml).
+apiVersion: barmancloud.cnpg.io/v1
+kind: ObjectStore
+metadata:
+  name: apple-health-lake-postgres-b2
+  namespace: postgresql-system
+spec:
+  # Same bucket path, endpoint and credentials as the former in-tree barmanObjectStore, so the
+  # base backups and WAL chain continue (serverName defaults to the cluster name, as before).
+  retentionPolicy: "14d"
+  configuration:
+    destinationPath: s3://homelab-backups-prod/cnpg/apple-health-lake-postgres
+    endpointURL: https://s3.eu-central-003.backblazeb2.com
+    s3Credentials:
+      accessKeyId:
+        name: cnpg-backup-b2-credentials
+        key: ACCESS_KEY_ID
+      secretAccessKey:
+        name: cnpg-backup-b2-credentials
+        key: ACCESS_SECRET_KEY
+    wal:
+      compression: gzip
+      maxParallel: 4
+    data:
+      compression: gzip
+---
+apiVersion: barmancloud.cnpg.io/v1
+kind: ObjectStore
+metadata:
+  name: authentik-postgres-b2
+  namespace: postgresql-system
+spec:
+  # Same bucket path, endpoint and credentials as the former in-tree barmanObjectStore, so the
+  # base backups and WAL chain continue (serverName defaults to the cluster name, as before).
+  retentionPolicy: "14d"
+  configuration:
+    destinationPath: s3://homelab-backups-prod/cnpg/authentik-postgres
+    endpointURL: https://s3.eu-central-003.backblazeb2.com
+    s3Credentials:
+      accessKeyId:
+        name: cnpg-backup-b2-credentials
+        key: ACCESS_KEY_ID
+      secretAccessKey:
+        name: cnpg-backup-b2-credentials
+        key: ACCESS_SECRET_KEY
+    wal:
+      compression: gzip
+      maxParallel: 4
+    data:
+      compression: gzip
+---
+apiVersion: barmancloud.cnpg.io/v1
+kind: ObjectStore
+metadata:
+  name: cert-practice-postgres-b2
+  namespace: postgresql-system
+spec:
+  # Same bucket path, endpoint and credentials as the former in-tree barmanObjectStore, so the
+  # base backups and WAL chain continue (serverName defaults to the cluster name, as before).
+  retentionPolicy: "14d"
+  configuration:
+    destinationPath: s3://homelab-backups-prod/cnpg/cert-practice-postgres
+    endpointURL: https://s3.eu-central-003.backblazeb2.com
+    s3Credentials:
+      accessKeyId:
+        name: cnpg-backup-b2-credentials
+        key: ACCESS_KEY_ID
+      secretAccessKey:
+        name: cnpg-backup-b2-credentials
+        key: ACCESS_SECRET_KEY
+    wal:
+      compression: gzip
+      maxParallel: 4
+    data:
+      compression: gzip
+---
+apiVersion: barmancloud.cnpg.io/v1
+kind: ObjectStore
+metadata:
+  name: n8n-postgres-b2
+  namespace: postgresql-system
+spec:
+  # Same bucket path, endpoint and credentials as the former in-tree barmanObjectStore, so the
+  # base backups and WAL chain continue (serverName defaults to the cluster name, as before).
+  retentionPolicy: "14d"
+  configuration:
+    destinationPath: s3://homelab-backups-prod/cnpg/n8n-postgres-restored  # kept: the original path still holds the pre-incident cluster's backup/WAL history, and CNPG refuses to archive into a non-empty path from an unrelated cluster identity
+    endpointURL: https://s3.eu-central-003.backblazeb2.com
+    s3Credentials:
+      accessKeyId:
+        name: cnpg-backup-b2-credentials
+        key: ACCESS_KEY_ID
+      secretAccessKey:
+        name: cnpg-backup-b2-credentials
+        key: ACCESS_SECRET_KEY
+    wal:
+      compression: gzip
+      maxParallel: 4
+    data:
+      compression: gzip

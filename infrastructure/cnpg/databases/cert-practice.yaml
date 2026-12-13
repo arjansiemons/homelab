@@ -11,9 +11,20 @@ spec:
       failureThreshold: 30  # 300s: recovery/basebackup needs room to finish under load instead of being killed mid-startup and looping forever
       timeoutSeconds: 5
     liveness:
-      timeoutSeconds: 5
+      # tolerate ~60s of storage stall before killing the instance (6 x 10s); with the old 3 x 10s / 5s a short IO hiccup on pve2 restarted the primary and forced a failover
+      periodSeconds: 10
+      timeoutSeconds: 10
+      failureThreshold: 6
     readiness:
       timeoutSeconds: 5
+  # Wait 45s before failing over a primary that stopped responding (default 0 = immediately), and give a planned switchover 5 min to shut the old primary down cleanly.
+  failoverDelay: 45
+  switchoverDelay: 300
+  # Shared nothing: every instance on its own worker. Required, because with longhorn-local each instance's data only exists on its own node.
+  affinity:
+    enablePodAntiAffinity: true
+    podAntiAffinityType: required
+    topologyKey: kubernetes.io/hostname
   topologySpreadConstraints:
     - maxSkew: 1
       topologyKey: kubernetes.io/hostname
@@ -46,7 +57,7 @@ spec:
     retentionPolicy: "14d"
   storage:
     size: 5Gi
-    storageClass: longhorn
+    storageClass: longhorn-local  # 1 strict-local replica: Postgres replicates itself. Only new PVCs use this; existing instances move over one by one (docs/runbook-cnpg-longhorn-local.md in homelab)
   bootstrap:
     initdb:
       database: cert_practice

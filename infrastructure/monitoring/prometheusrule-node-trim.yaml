@@ -21,10 +21,39 @@ spec:
             summary: Weekly fstrim failed on a worker
             description: "Job {{ $labels.job_name }} failed. Freed blocks are not returned to ZFS on the Proxmox host; check the pod logs in namespace node-trim."
         - alert: NodeFstrimNotRun
-          expr: time() - max by (cronjob) (kube_cronjob_status_last_successful_time{namespace="node-trim"}) > 8 * 24 * 3600
+          # Falls back to the CronJob's creation time, so a CronJob that has never
+          # succeeded also fires (kube_cronjob_status_last_successful_time is absent then).
+          expr: |
+            time() - max by (namespace, cronjob) (
+              kube_cronjob_status_last_successful_time{namespace="node-trim"} > 0
+              or kube_cronjob_created{namespace="node-trim"}
+            ) > 8 * 24 * 3600
           for: 1h
           labels:
             severity: warning
           annotations:
             summary: Weekly fstrim has not succeeded for 8 days
             description: "CronJob {{ $labels.cronjob }} has had no successful run for more than 8 days."
+        # Longhorn runs the RecurringJob weekly-filesystem-trim as a CronJob of the same name.
+        - alert: LonghornTrimJobFailed
+          expr: |
+            kube_job_status_failed{namespace="longhorn-system", job_name=~"weekly-filesystem-trim-.*"} > 0
+            and on (namespace, job_name) (time() - kube_job_status_start_time{namespace="longhorn-system"}) < 86400
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: Weekly Longhorn volume trim failed
+            description: "Job {{ $labels.job_name }} failed. Check its pod logs in longhorn-system and the RecurringJob weekly-filesystem-trim."
+        - alert: LonghornTrimNotRun
+          expr: |
+            time() - max by (namespace, cronjob) (
+              kube_cronjob_status_last_successful_time{namespace="longhorn-system", cronjob="weekly-filesystem-trim"} > 0
+              or kube_cronjob_created{namespace="longhorn-system", cronjob="weekly-filesystem-trim"}
+            ) > 8 * 24 * 3600
+          for: 1h
+          labels:
+            severity: warning
+          annotations:
+            summary: Weekly Longhorn volume trim has not succeeded for 8 days
+            description: "CronJob {{ $labels.cronjob }} in longhorn-system has had no successful run for more than 8 days."

@@ -60,6 +60,8 @@ spec:
       severity: HIGH,CRITICAL
       ignoreUnfixed: true
       slow: true
+      # Trivy's own limit per scan (default 5m); keep it below scanJobTimeout.
+      timeout: 15m0s
       resources:
         requests:
           cpu: 100m

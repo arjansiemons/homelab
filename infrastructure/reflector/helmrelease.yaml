@@ -1,0 +1,36 @@
+# Reflector copies the *.local.siemons-it.nl certificate from cert-manager to
+# the namespaces that use it. Installed by hand with Helm in October 2024;
+# this HelmRelease takes over that same release (name and namespace must stay
+# "reflector" / "default", otherwise Flux installs a second one next to it).
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: reflector
+  namespace: default
+  annotations:
+    # Never uninstall Reflector as a side effect of a git revert.
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  releaseName: reflector
+  interval: 1h
+  upgrade:
+    remediation:
+      retries: 3
+  chart:
+    spec:
+      chart: reflector
+      version: "7.1.288"  # the version that has been running since 2024; newer majors come in as Renovate PRs
+      sourceRef:
+        kind: HelmRepository
+        name: emberstack
+        namespace: flux-system
+  values:
+    # Same as what was set by hand on the Deployment in September 2026, so the
+    # takeover doesn't change the pod.
+    resources:
+      requests:
+        cpu: 10m
+        memory: 64Mi
+      limits:
+        cpu: 200m
+        memory: 128Mi

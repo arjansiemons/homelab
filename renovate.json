@@ -51,11 +51,8 @@
       "pinDigests": true
     },
     {
-      "description": "No digests where they can't be written: OCI Helm charts (a HelmRelease version has no digest) and the Flux manifests, which Renovate regenerates as a whole.",
-      "matchPackageNames": [
-        "ghcr.io/actions/actions-runner-controller-charts/**",
-        "ghcr.io/fluxcd/**"
-      ],
+      "description": "No digests for the Flux manifests: Renovate regenerates those as a whole.",
+      "matchPackageNames": ["ghcr.io/fluxcd/**"],
       "pinDigests": false
     },
     {

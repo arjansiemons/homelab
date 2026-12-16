@@ -1,7 +1,7 @@
 ---
 # Forward Flux reconciliation errors to the in-cluster Alertmanager, which
 # routes them to Telegram via infrastructure/monitoring/alertmanagerconfig-telegram.yaml.
-# Without this, failing HelmReleases (traefik, arc-runner-set, cilium) and
+# Without this, failing HelmReleases (traefik, cilium) and
 # image automations stayed red for weeks without anyone being notified.
 apiVersion: notification.toolkit.fluxcd.io/v1
 kind: Provider
@@ -45,12 +45,6 @@ spec:
     - kind: ImageUpdateAutomation
       name: '*'
       namespace: flux-system
-    - kind: HelmRelease
-      name: '*'
-      namespace: arc-runners
-    - kind: HelmRelease
-      name: '*'
-      namespace: arc-systems
     - kind: HelmRelease
       name: '*'
       namespace: argocd

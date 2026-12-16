@@ -6,7 +6,10 @@
 # Sized for this cluster: pve2 has a single slow SATA SSD, so
 #  - one built-in Trivy server holds the vulnerability DB (emptyDir, no Longhorn volume)
 #    instead of every scan job downloading and unpacking its own ~1 GB DB copy;
-#  - at most 2 scan jobs at a time, preferably on work-00 (NVMe on pve);
+#  - one scan job at a time with a low CPU limit, never on work-00: that node has only
+#    2 CPUs, and the first scan round (2 jobs, 2026-12-16) starved the Postgres
+#    replicas there until their startup probes failed. The other workers are on the
+#    slow SSD of pve2, so keep it at one job. The Trivy server itself is nearly idle;
 #  - only HIGH/CRITICAL findings that have a fix are stored (smaller reports in etcd,
 #    and only actionable results);
 #  - no SBOM reports, infra assessment (Talos nodes are immutable) or compliance reports.
@@ -35,8 +38,9 @@ spec:
         namespace: flux-system
   values:
     operator:
-      scanJobsConcurrentLimit: 2
-      scanJobTimeout: 10m
+      scanJobsConcurrentLimit: 1
+      # Longer than the default 5m because of the low CPU limit on scan jobs.
+      scanJobTimeout: 20m
       # Re-scan every image once a day so CVEs published after the first scan show up.
       scannerReportTTL: "24h"
       builtInTrivyServer: true
@@ -61,7 +65,7 @@ spec:
           cpu: 100m
           memory: 128Mi
         limits:
-          cpu: 500m
+          cpu: 300m
           memory: 512Mi
       server:
         resources:
@@ -69,17 +73,16 @@ spec:
             cpu: 100m
             memory: 384Mi
           limits:
-            cpu: "1"
+            cpu: 500m
             memory: 1Gi
     trivyOperator:
       scanJobAffinity:
         nodeAffinity:
-          preferredDuringSchedulingIgnoredDuringExecution:
-            - weight: 100
-              preference:
-                matchExpressions:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
                   - key: kubernetes.io/hostname
-                    operator: In
+                    operator: NotIn
                     values:
                       - work-00
     resources:

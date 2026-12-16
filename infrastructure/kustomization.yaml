@@ -15,6 +15,7 @@ resources:
   - networkpolicies/
   - node-trim/
   - network/cilium/
+  - reflector/
   - traefik/
   - trivy-operator/
   - vpa/

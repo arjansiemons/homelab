@@ -5,7 +5,7 @@ metadata:
   namespace: postgresql-system
 spec:
   instances: 3  # 3 instances so CNPG's PDB allows voluntary eviction of one replica during kubectl drain (2 instances blocks all disruption, see CNPG docs).
-  imageName: ghcr.io/cloudnative-pg/postgresql:16
+  imageName: ghcr.io/cloudnative-pg/postgresql:16.16-standard-bookworm@sha256:96915735400fcb8927a44ec34db7b56c7300549da3da9ebceba39d7642cd20b8
   # Previously unset, so every instance ran under whatever namespace/cluster
   # defaults applied (effectively unbounded). Explicit and modest: this is a
   # single-purpose Postgres for one low-traffic personal API, not a shared

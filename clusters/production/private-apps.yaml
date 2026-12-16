@@ -21,7 +21,7 @@ metadata:
   name: homelab-private
   namespace: flux-system
 spec:
-  interval: 1m0s
+  interval: 2m0s
   ref:
     branch: main
   secretRef:

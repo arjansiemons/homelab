@@ -1,0 +1,19 @@
+# Source for the infrastructure, config, backups, backup-schedules and argocd-apps
+# Kustomizations. Created by hand with the flux CLI in 2025, in git since 2026-12-16.
+#
+# Interval 2m on this, flux-system and homelab-private: every poll is a new SSH
+# connection to GitHub from the same node. At 1m that was about 6 per 2 minutes,
+# and the IPS rule "ET SCAN Potential SSH Scan OUTBOUND" triggers at 5 per 2 minutes.
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: homelab
+  namespace: flux-system
+spec:
+  interval: 2m0s
+  timeout: 60s
+  ref:
+    branch: main
+  secretRef:
+    name: homelab
+  url: ssh://git@github.com/arjansiemons/homelab

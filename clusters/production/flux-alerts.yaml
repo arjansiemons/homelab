@@ -23,22 +23,14 @@ spec:
   providerRef:
     name: alertmanager
   eventSeverity: error
+  # Only Kustomizations, HelmReleases and image automation alert directly. Sources
+  # (Git/Helm/OCI repositories, charts) are polled constantly and a single failed
+  # poll fixes itself; FluxResourceNotReady (infrastructure/monitoring/
+  # prometheusrule-flux.yaml) alerts when any Flux object stays not Ready for 15m.
   # eventSources has no namespace wildcard: every namespace that holds Flux
   # objects is listed. Add new namespaces here when a HelmRelease moves in.
   eventSources:
     - kind: Kustomization
-      name: '*'
-      namespace: flux-system
-    - kind: GitRepository
-      name: '*'
-      namespace: flux-system
-    - kind: OCIRepository
-      name: '*'
-      namespace: flux-system
-    - kind: HelmRepository
-      name: '*'
-      namespace: flux-system
-    - kind: HelmChart
       name: '*'
       namespace: flux-system
     - kind: HelmRelease
@@ -56,117 +48,42 @@ spec:
     - kind: HelmRelease
       name: '*'
       namespace: arc-runners
-    - kind: HelmRepository
-      name: '*'
-      namespace: arc-runners
-    - kind: HelmChart
-      name: '*'
-      namespace: arc-runners
     - kind: HelmRelease
-      name: '*'
-      namespace: arc-systems
-    - kind: HelmRepository
-      name: '*'
-      namespace: arc-systems
-    - kind: HelmChart
       name: '*'
       namespace: arc-systems
     - kind: HelmRelease
       name: '*'
       namespace: argocd
-    - kind: HelmRepository
-      name: '*'
-      namespace: argocd
-    - kind: HelmChart
-      name: '*'
-      namespace: argocd
     - kind: HelmRelease
-      name: '*'
-      namespace: authentik
-    - kind: HelmRepository
-      name: '*'
-      namespace: authentik
-    - kind: HelmChart
       name: '*'
       namespace: authentik
     - kind: HelmRelease
       name: '*'
       namespace: cert-manager
-    - kind: HelmRepository
-      name: '*'
-      namespace: cert-manager
-    - kind: HelmChart
-      name: '*'
-      namespace: cert-manager
     - kind: HelmRelease
-      name: '*'
-      namespace: cilium-system
-    - kind: HelmRepository
-      name: '*'
-      namespace: cilium-system
-    - kind: HelmChart
       name: '*'
       namespace: cilium-system
     - kind: HelmRelease
       name: '*'
       namespace: external-secrets
-    - kind: HelmRepository
-      name: '*'
-      namespace: external-secrets
-    - kind: HelmChart
-      name: '*'
-      namespace: external-secrets
     - kind: HelmRelease
-      name: '*'
-      namespace: kube-system
-    - kind: HelmRepository
-      name: '*'
-      namespace: kube-system
-    - kind: HelmChart
       name: '*'
       namespace: kube-system
     - kind: HelmRelease
       name: '*'
       namespace: longhorn-system
-    - kind: HelmRepository
-      name: '*'
-      namespace: longhorn-system
-    - kind: HelmChart
-      name: '*'
-      namespace: longhorn-system
     - kind: HelmRelease
-      name: '*'
-      namespace: monitoring
-    - kind: HelmRepository
-      name: '*'
-      namespace: monitoring
-    - kind: HelmChart
       name: '*'
       namespace: monitoring
     - kind: HelmRelease
       name: '*'
       namespace: postgresql-system
-    - kind: HelmRepository
-      name: '*'
-      namespace: postgresql-system
-    - kind: HelmChart
-      name: '*'
-      namespace: postgresql-system
     - kind: HelmRelease
-      name: '*'
-      namespace: traefik
-    - kind: HelmRepository
-      name: '*'
-      namespace: traefik
-    - kind: HelmChart
       name: '*'
       namespace: traefik
     - kind: HelmRelease
       name: '*'
-      namespace: velero
-    - kind: HelmRepository
-      name: '*'
-      namespace: velero
-    - kind: HelmChart
+      namespace: trivy-system
+    - kind: HelmRelease
       name: '*'
       namespace: velero

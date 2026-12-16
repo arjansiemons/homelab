@@ -8,6 +8,7 @@ resources:
   - servicemonitor-velero.yaml
   - podmonitor-cnpg.yaml
   - prometheusrule-backups.yaml
+  - prometheusrule-flux.yaml
   - prometheusrule-node-trim.yaml
   - prometheusrule-trivy.yaml
   - velero-integration-snippets.yaml

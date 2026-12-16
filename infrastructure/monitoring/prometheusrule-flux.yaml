@@ -1,0 +1,33 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: flux
+  namespace: monitoring
+  labels:
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: flux
+      rules:
+        # gotk_resource_info comes from kube-state-metrics (customResourceState in
+        # helmrelease.yaml). Covers every namespace. "max by" drops the ready label, so
+        # an object switching between False and Unknown doesn't restart the 15m.
+        - alert: FluxResourceNotReady
+          expr: |
+            max by (customresource_kind, exported_namespace, name) (
+              gotk_resource_info{ready=~"False|Unknown", suspended!="true"}
+            ) == 1
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Flux {{ $labels.customresource_kind }} {{ $labels.exported_namespace }}/{{ $labels.name }} is not Ready"
+            description: "{{ $labels.customresource_kind }} {{ $labels.exported_namespace }}/{{ $labels.name }} has not been Ready for 15m. Details: flux get all -n {{ $labels.exported_namespace }} --status-selector ready=false"
+        - alert: FluxMetricsMissing
+          expr: absent(gotk_resource_info)
+          for: 1h
+          labels:
+            severity: warning
+          annotations:
+            summary: Flux status metrics are missing
+            description: "kube-state-metrics has not reported gotk_resource_info for 1h, so FluxResourceNotReady cannot fire."

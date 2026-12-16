@@ -10,8 +10,6 @@ spec:
     storageLocation: default
     includedNamespaces:
       - '*'
-    excludedNamespaces:
-      - arc-runners
     # PVCs go through fs-backup (kopia); there is no VolumeSnapshotClass, so
     # snapshot attempts on unmounted PVCs can only fail.
     snapshotVolumes: false
@@ -33,8 +31,6 @@ spec:
     storageLocation: default
     includedNamespaces:
       - '*'
-    excludedNamespaces:
-      - arc-runners
     # PVCs go through fs-backup (kopia); there is no VolumeSnapshotClass, so
     # snapshot attempts on unmounted PVCs can only fail.
     snapshotVolumes: false

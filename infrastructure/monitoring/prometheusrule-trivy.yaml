@@ -1,0 +1,39 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: trivy
+  namespace: monitoring
+  labels:
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: trivy
+      rules:
+        # One alert per image (not per pod/replicaset/severity). Trivy only stores HIGH/CRITICAL
+        # findings that have a fix (ignoreUnfixed), so every count here is actionable.
+        # max_over_time bridges the gap when a report expires (scannerReportTTL 24h) and the
+        # image is re-scanned, so the alert doesn't resolve and re-fire every day.
+        # Routed to its own Telegram receiver (alertmanagerconfig-telegram.yaml): bundled,
+        # no resolved messages, reminder once a week.
+        - alert: TrivyFixableVulnerabilities
+          expr: |
+            sum by (namespace, image_registry, image_repository, image_tag) (
+              max by (namespace, image_registry, image_repository, image_tag, severity) (
+                max_over_time(trivy_image_vulnerabilities{severity=~"Critical|High"}[6h])
+              )
+            ) > 0
+          for: 30m
+          labels:
+            severity: warning
+          annotations:
+            count: "{{ $value }}"
+            summary: "{{ $labels.image_repository }}:{{ $labels.image_tag }} has fixable Critical/High CVEs"
+            description: "{{ $value }} Critical/High CVEs with a fix in {{ $labels.image_registry }}/{{ $labels.image_repository }}:{{ $labels.image_tag }} (namespace {{ $labels.namespace }}). Details: kubectl get vulnerabilityreports -n {{ $labels.namespace }} -o wide"
+        - alert: TrivyOperatorDown
+          expr: absent(up{job="trivy-operator"} == 1)
+          for: 1h
+          labels:
+            severity: warning
+          annotations:
+            summary: Trivy Operator metrics are missing
+            description: "No healthy trivy-operator scrape target for 1h, so new CVEs are not being reported."

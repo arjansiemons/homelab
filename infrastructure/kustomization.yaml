@@ -16,4 +16,5 @@ resources:
   - node-trim/
   - network/cilium/
   - traefik/
+  - trivy-operator/
   - vpa/

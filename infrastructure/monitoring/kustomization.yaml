@@ -9,6 +9,7 @@ resources:
   - podmonitor-cnpg.yaml
   - prometheusrule-backups.yaml
   - prometheusrule-node-trim.yaml
+  - prometheusrule-trivy.yaml
   - velero-integration-snippets.yaml
   - external-secret-telegram.yaml
   - alertmanagerconfig-telegram.yaml

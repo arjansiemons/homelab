@@ -21,6 +21,20 @@ spec:
     groupWait: 30s
     groupInterval: 5m
     repeatInterval: 4h
+    routes:
+      # CVE digest from the Trivy Operator: one bundled message (groupWait collects the
+      # first scan round), new images at most every 6h, reminder once a week, no "resolved"
+      # messages (a fixed image simply disappears from the next digest).
+      - receiver: telegram-cve
+        matchers:
+          - name: alertname
+            matchType: "="
+            value: TrivyFixableVulnerabilities
+        groupBy:
+          - alertname
+        groupWait: 15m
+        groupInterval: 6h
+        repeatInterval: 168h
   receivers:
     - name: telegram
       telegramConfigs:
@@ -32,3 +46,15 @@ spec:
           chatID: ${TELEGRAM_ALERT_CHAT_ID}
           parseMode: HTML
           sendResolved: true
+    - name: telegram-cve
+      telegramConfigs:
+        - botToken:
+            name: alertmanager-telegram
+            key: bot-token
+          chatID: ${TELEGRAM_ALERT_CHAT_ID}
+          parseMode: HTML
+          sendResolved: false
+          message: |-
+            🛡 <b>{{ len .Alerts.Firing }} image(s) with fixable Critical/High CVEs</b>
+            {{ range .Alerts.Firing }}• {{ .Labels.namespace }}: {{ .Labels.image_repository }}:{{ .Labels.image_tag }} ({{ .Annotations.count }})
+            {{ end }}

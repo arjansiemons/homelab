@@ -31,7 +31,7 @@ spec:
       # Builds the hashed password file and the bridge connection config
       # (which needs the bridge password in plain text) from secrets.
       - name: gen-config
-        image: eclipse-mosquitto:2.0.23
+        image: eclipse-mosquitto:2.0.23@sha256:6a332cc7a8dbe011cbc076180cbb76b37c6f0f55809682ea08e7980ef0112ad9
         command: ["sh", "-c"]
         args:
         - |
@@ -96,7 +96,7 @@ spec:
         - /mosquitto/config/mosquitto.conf
         command:
         - mosquitto
-        image: eclipse-mosquitto:2.0.23
+        image: eclipse-mosquitto:2.0.23@sha256:6a332cc7a8dbe011cbc076180cbb76b37c6f0f55809682ea08e7980ef0112ad9
         name: mosquitto
         ports:
         - containerPort: 1883

@@ -16,7 +16,7 @@ spec:
   chart:
     spec:
       chart: longhorn
-      version: "1.13.0"  # Pinned: Renovate opens a PR per release (platform rule, no automerge). Longhorn refuses to skip minor versions, so bump one minor at a time.
+      version: "1.13.1"  # Pinned: Renovate opens a PR per release (platform rule, no automerge). Longhorn refuses to skip minor versions, so bump one minor at a time.
       sourceRef:
         kind: HelmRepository
         name: longhorn

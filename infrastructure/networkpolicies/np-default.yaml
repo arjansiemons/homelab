@@ -4,7 +4,16 @@ metadata:
   name: baseline-default
   namespace: default
 spec:
-  podSelector: {}
+  # Everything in default may talk to everything, except the apps that are reachable
+  # from the internet. Those have their own rules in np-internet-apps.yaml
+  # (policies add up, so this allow-all must not select them).
+  podSelector:
+    matchExpressions:
+      - key: app.kubernetes.io/name
+        operator: NotIn
+        values:
+          - cert-practice
+          - apple-health-lake
   policyTypes:
     - Ingress
     - Egress

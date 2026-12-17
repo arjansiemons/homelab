@@ -28,8 +28,6 @@ spec:
       failureThreshold: 6
     readiness:
       timeoutSeconds: 5
-  postgresql:
-    enableAlterSystem: true  # temporary: needed to reset stale lines in postgresql.auto.conf, removed again right after
   # Wait 45s before failing over a primary that stopped responding (default 0 = immediately), and give a planned switchover 5 min to shut the old primary down cleanly.
   failoverDelay: 45
   switchoverDelay: 300

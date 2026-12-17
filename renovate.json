@@ -5,6 +5,7 @@
     ":dependencyDashboard"
   ],
   "timezone": "Europe/Amsterdam",
+  "prHourlyLimit": 0,
   "flux": {
     "includePaths": [
       "**/clusters/**",

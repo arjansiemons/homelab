@@ -6,7 +6,7 @@ terraform {
     }
     proxmox = {
       source  = "bpg/proxmox"
-      version = "0.125.2"
+      version = "0.126.0"
     }
     talos = {
       source  = "siderolabs/talos"

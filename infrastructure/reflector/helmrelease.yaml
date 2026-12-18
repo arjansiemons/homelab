@@ -19,7 +19,7 @@ spec:
   chart:
     spec:
       chart: reflector
-      version: "7.1.288"  # the version that has been running since 2024; newer majors come in as Renovate PRs
+      version: "10.0.81"  # the version that has been running since 2024; newer majors come in as Renovate PRs
       sourceRef:
         kind: HelmRepository
         name: emberstack

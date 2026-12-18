@@ -31,7 +31,7 @@ spec:
                       - work-03
       containers:
         - name: n8n
-          image: n8nio/n8n:3.6.5@sha256:6e4fa8f08d4f8f6b338692a5ca0fa352a3ba619eeea6f0be86032a0548aec770
+          image: n8nio/n8n:3.7.0@sha256:45b8f6643c86aec8adacf0e511cebb8410d2f32bddea0edf505b8e181455d9e4
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false

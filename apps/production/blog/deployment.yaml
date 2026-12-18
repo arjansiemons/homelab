@@ -24,7 +24,7 @@ spec:
       automountServiceAccountToken: false
       containers:
         - name: blog
-          image: ghcr.io/arjansiemons/hugo-site:latest@sha256:c714a54d5dbfd9812dadc812f30074e2c672d666d01d172d2471084f5944b5ea
+          image: ghcr.io/arjansiemons/hugo-site:latest@sha256:8e5dabc3707929014e64571aed2d3b92e741123227191cfb4c6b183ef8dc6bfb
           imagePullPolicy: Always
           ports:
             - name: http

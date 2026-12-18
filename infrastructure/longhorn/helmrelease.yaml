@@ -11,8 +11,12 @@ spec:
     remediation:
       retries: 3
   upgrade:
-    remediation:
-      retries: 3
+    # Never roll back a failed upgrade: once longhorn-manager has run the new
+    # version it refuses to start on the old one ("downgrading ... is not
+    # supported"), so a Helm rollback takes Longhorn down. Retry forward instead.
+    strategy:
+      name: RetryOnFailure
+      retryInterval: 10m
   chart:
     spec:
       chart: longhorn

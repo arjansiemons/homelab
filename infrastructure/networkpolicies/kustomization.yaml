@@ -4,6 +4,7 @@ kind: Kustomization
 resources:
   - np-cert-manager.yaml
   - np-default.yaml
+  - np-internet-apps.yaml
   - np-external-secrets.yaml
   - np-kube-system.yaml
   - np-monitoring.yaml

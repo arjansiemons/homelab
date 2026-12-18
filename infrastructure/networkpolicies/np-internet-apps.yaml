@@ -1,0 +1,271 @@
+# cert-practice and apple-health-lake are reachable from the internet through a
+# Cloudflare Tunnel. A leak in one of them must not be a way into the rest of the
+# cluster or the LAN, so they only get the connections they need.
+# The kubelet's health probes are always allowed by Cilium (traffic from the own node).
+#
+# If the app needs a new connection, add it here. Blocked traffic is visible in Hubble:
+#   hubble observe --namespace default --verdict DROPPED
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: internet-apps-dns
+  namespace: default
+spec:
+  podSelector:
+    matchExpressions:
+      - key: app.kubernetes.io/name
+        operator: In
+        values: [cert-practice, apple-health-lake]
+  # Ingress is listed without rules: nothing comes in unless a policy below allows it.
+  policyTypes: [Ingress, Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - { protocol: UDP, port: 53 }
+        - { protocol: TCP, port: 53 }
+---
+# --- cert-practice ---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: cert-practice-cloudflared
+  namespace: default
+spec:
+  podSelector:
+    matchLabels:
+      pod: cert-practice-cloudflared
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except: [10.0.0.0/8, 100.64.0.0/10, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16]
+      ports:
+        - { protocol: UDP, port: 7844 }
+        - { protocol: TCP, port: 7844 }
+        - { protocol: TCP, port: 443 }
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: cert-practice
+              app.kubernetes.io/component: frontend
+      ports:
+        - { protocol: TCP, port: 80 }
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: cert-practice
+              app.kubernetes.io/component: backend
+      ports:
+        - { protocol: TCP, port: 8000 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: cert-practice-frontend
+  namespace: default
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: cert-practice
+      app.kubernetes.io/component: frontend
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              pod: cert-practice-cloudflared
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: traefik
+      ports:
+        - { protocol: TCP, port: 80 }
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: cert-practice
+              app.kubernetes.io/component: backend
+      ports:
+        - { protocol: TCP, port: 8000 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: cert-practice-backend
+  namespace: default
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: cert-practice
+      app.kubernetes.io/component: backend
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              pod: cert-practice-cloudflared
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: cert-practice
+              app.kubernetes.io/component: frontend
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: traefik
+      ports:
+        - { protocol: TCP, port: 8000 }
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: postgresql-system
+          podSelector:
+            matchLabels:
+              cnpg.io/cluster: cert-practice-postgres
+      ports:
+        - { protocol: TCP, port: 5432 }
+    # Claude API and the Microsoft Learn MCP server
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except: [10.0.0.0/8, 100.64.0.0/10, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16]
+      ports:
+        - { protocol: TCP, port: 443 }
+---
+# --- apple-health-lake ---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: apple-health-lake-cloudflared
+  namespace: default
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: apple-health-lake
+      app.kubernetes.io/component: cloudflared
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except: [10.0.0.0/8, 100.64.0.0/10, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16]
+      ports:
+        - { protocol: UDP, port: 7844 }
+        - { protocol: TCP, port: 7844 }
+        - { protocol: TCP, port: 443 }
+    # Only the ingest webhook is published, not the API or the MCP server
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: apple-health-lake
+              app.kubernetes.io/component: ingester
+      ports:
+        - { protocol: TCP, port: 8000 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: apple-health-lake-ingester
+  namespace: default
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: apple-health-lake
+      app.kubernetes.io/component: ingester
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: apple-health-lake
+              app.kubernetes.io/component: cloudflared
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: traefik
+      ports:
+        - { protocol: TCP, port: 8000 }
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: postgresql-system
+          podSelector:
+            matchLabels:
+              cnpg.io/cluster: apple-health-lake-postgres
+      ports:
+        - { protocol: TCP, port: 5432 }
+    # Home Assistant runs outside the cluster (apps/production/home-assistant/endpoints.yaml)
+    - to:
+        - ipBlock:
+            cidr: 192.168.2.163/32
+      ports:
+        - { protocol: TCP, port: 8123 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: apple-health-lake-api
+  namespace: default
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: apple-health-lake
+      app.kubernetes.io/component: api
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: health-dashboard
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: apple-health-lake
+              app.kubernetes.io/component: mcp-server
+      ports:
+        - { protocol: TCP, port: 8080 }
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: postgresql-system
+          podSelector:
+            matchLabels:
+              cnpg.io/cluster: apple-health-lake-postgres
+      ports:
+        - { protocol: TCP, port: 5432 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: apple-health-lake-mcp
+  namespace: default
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: apple-health-lake
+      app.kubernetes.io/component: mcp-server
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: hermes-agent
+          podSelector:
+            matchLabels:
+              app: hermes-agent
+      ports:
+        - { protocol: TCP, port: 8080 }
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: apple-health-lake
+              app.kubernetes.io/component: api
+      ports:
+        - { protocol: TCP, port: 8080 }

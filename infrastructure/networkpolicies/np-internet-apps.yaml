@@ -159,7 +159,8 @@ spec:
         - { protocol: UDP, port: 7844 }
         - { protocol: TCP, port: 7844 }
         - { protocol: TCP, port: 443 }
-    # Only the ingest webhook is published, not the API or the MCP server
+    # The ingest webhook and the MCP server are published, the API is not.
+    # A Cloudflare WAF rule only lets Anthropic's IPs through to the MCP server.
     - to:
         - podSelector:
             matchLabels:
@@ -167,6 +168,13 @@ spec:
               app.kubernetes.io/component: ingester
       ports:
         - { protocol: TCP, port: 8000 }
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: apple-health-lake
+              app.kubernetes.io/component: mcp-server
+      ports:
+        - { protocol: TCP, port: 8080 }
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -259,6 +267,11 @@ spec:
           podSelector:
             matchLabels:
               app: hermes-agent
+        # Claude connector, through the Cloudflare Tunnel
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: apple-health-lake
+              app.kubernetes.io/component: cloudflared
       ports:
         - { protocol: TCP, port: 8080 }
   egress:

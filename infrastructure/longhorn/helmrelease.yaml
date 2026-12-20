@@ -36,6 +36,7 @@ spec:
       storageMinimalAvailablePercentage: 10  # we use a dedicated disk (not the root disk), so Longhorn's own guidance is 10% not the 25% default
       engineReplicaTimeout: 15  # default 8s; work-01 and work-03 share one SATA SSD on pve2, and IO spikes during drains/rebuilds exceeded 8s and failed replicas
       concurrentReplicaRebuildPerNodeLimit: 1  # default 5; parallel rebuilds after a node reboot saturate the SATA SSD on pve2 and starve work-00 (2 vCPU)
+      concurrentAutomaticEngineUpgradePerNodeLimit: 1  # default 0 (manual); old engines keep an extra instance-manager and engine-image pod per node. strict-local volumes only upgrade while detached
       nodeDrainPolicy: allow-if-replica-is-stopped  # longhorn-local volumes have a single replica by design; let a drain proceed once the pod is gone and that replica is stopped (default blocks every drain)
     persistence:
       defaultClass: false

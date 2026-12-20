@@ -57,14 +57,16 @@ spec:
             - name: RemovePodsViolatingTopologySpreadConstraint
             - name: LowNodeUtilization
               args:
+                # Percentages of requests. A node only receives pods when it is below ALL thresholds;
+                # with memory at 20 work-03 never qualified, so work-00 (2 vCPU) stayed full.
                 thresholds:
-                  cpu: 40
-                  memory: 20
-                  pods: 20
+                  cpu: 50
+                  memory: 50
+                  pods: 40
                 targetThresholds:
                   cpu: 80
-                  memory: 50
-                  pods: 50
+                  memory: 80
+                  pods: 60
           plugins:
             balance:
               enabled:

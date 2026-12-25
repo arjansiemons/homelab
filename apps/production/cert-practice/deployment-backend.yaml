@@ -30,7 +30,7 @@ spec:
       enableServiceLinks: true
       containers:
         - name: backend
-          image: "ghcr.io/arjansiemons/cert-practice-backend:1.11.7@sha256:8c0232c6bfa2fc642152cd5396abb3526134413c8287d1f5db34fdc9ebaf28e4"
+          image: "ghcr.io/arjansiemons/cert-practice-backend:1.11.8@sha256:59d3db47f0e48dfd667d36c1c98cfee265231f0508d0e8fd4897fbe2117116fc"
           imagePullPolicy: IfNotPresent
           env:
             - name: DATABASE_URL

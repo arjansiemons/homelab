@@ -30,7 +30,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: frontend
-          image: "ghcr.io/arjansiemons/cert-practice-frontend:1.11.9@sha256:8ce888996aeeeb779132e42a2f5112f1379ed7f27c6b9a3f3a0ddb00c8b751d0"
+          image: "ghcr.io/arjansiemons/cert-practice-frontend:1.11.10@sha256:39003954a1dcec6be32c63b683b69a17e3fa3bc64ee3488a20e1deaf184aba9b"
           imagePullPolicy: IfNotPresent
           env:
             - name: TZ

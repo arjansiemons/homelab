@@ -5,7 +5,7 @@ metadata:
   namespace: postgresql-system
 spec:
   instances: 3  # 3 instances so CNPG's PDB allows voluntary eviction of one replica during kubectl drain (2 instances blocks all disruption, see CNPG docs).
-  imageName: ghcr.io/cloudnative-pg/postgresql:16.16-standard-bookworm@sha256:4ba375017c4e96e46eb73872a4e496afeebe24c511bb87dd8e42f019f438b3eb
+  imageName: ghcr.io/cloudnative-pg/postgresql:19.0-standard-bookworm@sha256:dad86ff20ec356a58f653192af33c16d02813aad8d6b749fc3e658dcce5a0034
   probes:
     startup:
       failureThreshold: 30  # 300s: recovery/basebackup needs room to finish under load instead of being killed mid-startup and looping forever

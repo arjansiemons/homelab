@@ -1,0 +1,28 @@
+# Dead man's switch. The Watchdog alert always fires while Prometheus and Alertmanager
+# work. This route pings healthchecks.io every 5 minutes with it. When the pings stop
+# (cluster, Prometheus, Alertmanager or the internet link down), healthchecks.io sends
+# the notification itself, from outside the cluster.
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: AlertmanagerConfig
+metadata:
+  name: heartbeat
+  namespace: monitoring
+  labels:
+    release: kube-prometheus-stack
+spec:
+  route:
+    receiver: healthchecks
+    matchers:
+      - name: alertname
+        matchType: "="
+        value: Watchdog
+    groupWait: 0s
+    groupInterval: 1m
+    repeatInterval: 5m
+  receivers:
+    - name: healthchecks
+      webhookConfigs:
+        - urlSecret:
+            name: alertmanager-heartbeat
+            key: url
+          sendResolved: false
